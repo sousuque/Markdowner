@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src * data: blob:; media-src *; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Markdowner</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" id="hljs-theme" href="vendor/hljs/styles/github.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/platform.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="appbar">
+      <div class="doc-title">
+        <img class="logo" src="icon.svg" alt="" width="26" height="26">
+        <span id="doc-name" class="doc-name"></span>
+        <span id="dirty-dot" class="dirty-dot" title="未保存の変更があります" hidden></span>
+      </div>
+
+      <div class="view-switch" role="tablist" aria-label="表示モード">
+        <button type="button" role="tab" data-view="view"><i data-icon="eye"></i><span>表示</span></button>
+        <button type="button" role="tab" data-view="split" class="only-wide"><i data-icon="columns"></i><span>分割</span></button>
+        <button type="button" role="tab" data-view="edit"><i data-icon="pencil"></i><span>編集</span></button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="action only-wide" data-cmd="new" title="新規作成"><i data-icon="file-plus"></i><span>新規</span></button>
+        <button type="button" class="action only-wide" data-cmd="open" title="開く (Ctrl+O)"><i data-icon="folder-open"></i><span>開く</span></button>
+        <button type="button" class="action primary" data-cmd="save" title="上書き保存 (Ctrl+S)"><i data-icon="save"></i><span>保存</span></button>
+        <button type="button" class="action only-wide" data-cmd="saveAs" title="名前を付けて保存 (Ctrl+Shift+S)"><i data-icon="save-as"></i><span>別名で保存</span></button>
+        <button type="button" class="action icon-only only-wide" data-cmd="settings" title="設定" aria-label="設定"><i data-icon="settings"></i></button>
+        <button type="button" class="action icon-only only-narrow" id="more-btn" title="メニュー" aria-label="メニュー" aria-haspopup="menu"><i data-icon="more"></i></button>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace" data-view="view">
+      <section class="pane editor-pane" aria-label="エディター">
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="書式">
+          <button type="button" class="tool labelled" id="heading-btn" aria-haspopup="menu" title="見出し"><i data-icon="heading"></i><span>見出し</span><i data-icon="chevron-down" class="caret"></i></button>
+          <button type="button" class="tool" data-fmt="bold" title="太字 (Ctrl+B)" aria-label="太字"><i data-icon="bold"></i></button>
+          <button type="button" class="tool" data-fmt="italic" title="斜体 (Ctrl+I)" aria-label="斜体"><i data-icon="italic"></i></button>
+          <button type="button" class="tool" data-fmt="strike" title="取り消し線" aria-label="取り消し線"><i data-icon="strike"></i></button>
+          <button type="button" class="tool" data-fmt="inlineCode" title="インラインコード" aria-label="インラインコード"><i data-icon="code"></i></button>
+          <span class="tool-sep"></span>
+          <button type="button" class="tool" data-fmt="bullet" title="箇条書き" aria-label="箇条書き"><i data-icon="list"></i></button>
+          <button type="button" class="tool" data-fmt="ordered" title="番号付きリスト" aria-label="番号付きリスト"><i data-icon="list-ordered"></i></button>
+          <button type="button" class="tool" data-fmt="task" title="チェックリスト" aria-label="チェックリスト"><i data-icon="list-todo"></i></button>
+          <button type="button" class="tool" data-fmt="quote" title="引用" aria-label="引用"><i data-icon="quote"></i></button>
+          <span class="tool-sep"></span>
+          <button type="button" class="tool labelled" data-fmt="table" title="テーブル"><i data-icon="table"></i><span>表</span></button>
+          <button type="button" class="tool labelled" data-fmt="math" title="数式 (LaTeX)"><i data-icon="sigma"></i><span>数式</span></button>
+          <button type="button" class="tool" data-fmt="link" title="リンク (Ctrl+K)" aria-label="リンク"><i data-icon="link"></i></button>
+          <button type="button" class="tool" data-fmt="image" title="画像" aria-label="画像"><i data-icon="image"></i></button>
+          <button type="button" class="tool" data-fmt="codeBlock" title="コードブロック" aria-label="コードブロック"><i data-icon="code-block"></i></button>
+          <button type="button" class="tool" data-fmt="mermaid" title="図 (Mermaid)" aria-label="図"><i data-icon="workflow"></i></button>
+          <button type="button" class="tool" data-fmt="hr" title="水平線" aria-label="水平線"><i data-icon="minus"></i></button>
+          <span class="tool-sep"></span>
+          <button type="button" class="tool" data-fmt="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す"><i data-icon="undo"></i></button>
+          <button type="button" class="tool" data-fmt="redo" title="やり直す (Ctrl+Y)" aria-label="やり直す"><i data-icon="redo"></i></button>
+        </div>
+        <textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="ここにMarkdownを入力します。記号を直接打つことも、ツールバーから選ぶこともできます。" aria-label="Markdownソース"></textarea>
+      </section>
+
+      <section class="pane preview-pane" id="preview-pane" aria-label="プレビュー" tabindex="-1">
+        <article id="preview" class="markdown-body"></article>
+      </section>
+    </main>
+  </div>
+
+  <div id="popover" class="popover" role="menu" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="drop-hint" class="drop-hint" hidden><span>ここにドロップして開く</span></div>
+
+  <dialog id="settings-dialog" class="dialog" tabindex="-1" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 id="settings-title">設定</h2>
+      <button type="button" class="action icon-only" data-close aria-label="閉じる"><i data-icon="x"></i></button>
+    </div>
+    <div class="dialog-body">
+      <section class="setting">
+        <div class="setting-head">
+          <label for="zoom-range">拡大率</label>
+          <output id="zoom-value" for="zoom-range">100%</output>
+        </div>
+        <div class="zoom-row">
+          <button type="button" class="action icon-only" id="zoom-out" aria-label="縮小"><i data-icon="minus"></i></button>
+          <input type="range" id="zoom-range" min="50" max="300" step="10" value="100">
+          <button type="button" class="action icon-only" id="zoom-in" aria-label="拡大"><i data-icon="plus"></i></button>
+          <button type="button" class="action" id="zoom-reset">100%に戻す</button>
+        </div>
+      </section>
+
+      <section class="setting">
+        <div class="setting-head"><span id="theme-label">テーマ</span></div>
+        <div class="segmented" role="radiogroup" aria-labelledby="theme-label" id="theme-group">
+          <button type="button" role="radio" data-theme-pref="system"><i data-icon="monitor"></i><span>端末に合わせる</span></button>
+          <button type="button" role="radio" data-theme-pref="light"><i data-icon="sun"></i><span>ライト</span></button>
+          <button type="button" role="radio" data-theme-pref="dark"><i data-icon="moon"></i><span>ダーク</span></button>
+        </div>
+      </section>
+
+      <section class="setting">
+        <div class="setting-head">
+          <label for="hl-toggle">シンタックスハイライト</label>
+          <label class="switch"><input type="checkbox" id="hl-toggle"><span></span></label>
+        </div>
+        <label class="field" id="hl-style-field">
+          <span>配色</span>
+          <select id="hl-style">
+            <option value="github">GitHub</option>
+            <option value="atom-one">Atom One</option>
+            <option value="stackoverflow">Stack Overflow</option>
+            <option value="tokyo-night">Tokyo Night</option>
+            <option value="a11y">a11y(高コントラスト)</option>
+          </select>
+        </label>
+        <div class="markdown-body hl-sample" id="hl-sample"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="form-dialog" class="dialog narrow" aria-labelledby="form-title">
+    <form method="dialog" id="form-dialog-form">
+      <div class="dialog-head"><h2 id="form-title"></h2></div>
+      <div class="dialog-body" id="form-fields"></div>
+      <div class="dialog-foot">
+        <button type="button" class="action" data-close>キャンセル</button>
+        <button type="submit" class="action primary" id="form-submit">挿入</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="table-dialog" class="dialog wide" aria-labelledby="table-title">
+    <form method="dialog" id="table-form">
+      <div class="dialog-head"><h2 id="table-title">テーブル</h2></div>
+      <div class="dialog-body">
+        <div class="table-size">
+          <div class="stepper"><span>行</span>
+            <button type="button" class="action icon-only" data-step="rows:-1" aria-label="行を減らす"><i data-icon="minus"></i></button>
+            <output id="table-rows"></output>
+            <button type="button" class="action icon-only" data-step="rows:1" aria-label="行を増やす"><i data-icon="plus"></i></button>
+          </div>
+          <div class="stepper"><span>列</span>
+            <button type="button" class="action icon-only" data-step="cols:-1" aria-label="列を減らす"><i data-icon="minus"></i></button>
+            <output id="table-cols"></output>
+            <button type="button" class="action icon-only" data-step="cols:1" aria-label="列を増やす"><i data-icon="plus"></i></button>
+          </div>
+        </div>
+        <div class="table-grid-wrap"><table class="table-grid" id="table-grid"></table></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="action" data-close>キャンセル</button>
+        <button type="submit" class="action primary" id="table-submit">挿入</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="math-dialog" class="dialog" aria-labelledby="math-title">
+    <form method="dialog" id="math-form">
+      <div class="dialog-head"><h2 id="math-title">数式 (LaTeX)</h2></div>
+      <div class="dialog-body">
+        <div class="segmented" role="radiogroup" aria-label="数式の種類" id="math-mode">
+          <button type="button" role="radio" data-math-mode="inline"><span>文中 $…$</span></button>
+          <button type="button" role="radio" data-math-mode="block"><span>独立 $$…$$</span></button>
+        </div>
+        <div class="chips" id="math-chips"></div>
+        <textarea id="math-input" class="math-input" rows="4" spellcheck="false" autocapitalize="off" placeholder="\frac{a}{b}" aria-label="LaTeXソース"></textarea>
+        <div class="math-preview markdown-body" id="math-preview" aria-label="プレビュー"></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="action" data-close>キャンセル</button>
+        <button type="submit" class="action primary">挿入</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog narrow" aria-labelledby="confirm-title">
+    <div class="dialog-head"><h2 id="confirm-title">保存されていない変更があります</h2></div>
+    <div class="dialog-body"><p id="confirm-text"></p></div>
+    <div class="dialog-foot">
+      <button type="button" class="action" data-answer="cancel">キャンセル</button>
+      <button type="button" class="action danger" data-answer="discard">破棄</button>
+      <button type="button" class="action primary" data-answer="save">保存</button>
+    </div>
+  </dialog>
+
+  <script src="vendor/marked.umd.js"></script>
+  <script src="vendor/marked-footnote.umd.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/hljs/highlight.bundle.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/md-core.js"></script>
+  <script src="js/sample.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
