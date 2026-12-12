@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Markdowner</string>
+    <string name="open_failed">ファイルを開けませんでした</string>
+    <string name="no_app_for_link">リンクを開けるアプリがありません</string>
+</resources>
