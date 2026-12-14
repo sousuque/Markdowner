@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src * data: blob:; media-src *; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src *; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Markdowner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;500&display=swap">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" id="hljs-theme" href="vendor/hljs/styles/github.min.css">
@@ -16,6 +19,7 @@
     <header class="appbar">
       <div class="doc-title">
         <img class="logo" src="icon.svg" alt="" width="26" height="26">
+        <b class="app-name">Markdowner</b>
         <span id="doc-name" class="doc-name"></span>
         <span id="dirty-dot" class="dirty-dot" title="未保存の変更があります" hidden></span>
       </div>
